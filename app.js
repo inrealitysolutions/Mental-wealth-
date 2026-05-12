@@ -8,7 +8,17 @@ const defaultState = {
   days: {},        // { "YYYY-MM-DD": { gratitudes:[], accomplishments, tomorrow, mood, moodNote, promptId, promptAnswer } }
   dreams: { becoming: "", yearGoal: "", bigDream: "", weekStep: "" },
   chat: [],        // { role: "user"|"luna", text, ts }
-  settings: { morningTime: "06:00", eveningTime: "21:00", apiKey: "", notifsEnabled: false },
+  settings: {
+    morningTime: "06:00",
+    eveningTime: "21:00",
+    apiKey: "",
+    notifsEnabled: false,
+    voiceOut: false,
+    voiceIn: false,
+    voiceName: "",
+    voiceRate: 0.95,
+    voicePitch: 1.1,
+  },
 };
 
 function load() {
@@ -308,6 +318,7 @@ function lunaSay(text) {
   state.chat.push({ role: "luna", text, ts: Date.now() });
   save();
   renderChat();
+  if (state.settings.voiceOut) speak(text);
 }
 function userSay(text) {
   state.chat.push({ role: "user", text, ts: Date.now() });
@@ -596,3 +607,196 @@ const TAGLINES = [
   "Your future self says thank you",
 ];
 $("tagline").textContent = pickDeterministic(TAGLINES, 3);
+
+// ---------- VOICE (Web Speech API) ----------
+const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const hasVoiceOut = !!synth;
+const hasVoiceIn = !!SR;
+
+let voices = [];
+function loadVoices() {
+  if (!synth) return;
+  voices = synth.getVoices();
+  const sel = $("voiceSelect");
+  if (!sel) return;
+  const preferred = voices.filter(v => /en[-_]/i.test(v.lang));
+  const list = preferred.length ? preferred : voices;
+  sel.innerHTML = list.map(v =>
+    `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+  ).join("");
+  // Pick a feminine-sounding voice if the user hasn't chosen one
+  if (!state.settings.voiceName) {
+    const guess = list.find(v => /female|samantha|victoria|karen|tessa|moira|fiona|ava|allison|susan|zira|nicky|google.*us.*english/i.test(v.name)) || list[0];
+    if (guess) state.settings.voiceName = guess.name;
+  }
+  if (state.settings.voiceName) sel.value = state.settings.voiceName;
+}
+if (synth) {
+  loadVoices();
+  synth.addEventListener("voiceschanged", loadVoices);
+}
+
+function speak(text) {
+  if (!synth) return;
+  try {
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voices.find(x => x.name === state.settings.voiceName);
+    if (v) u.voice = v;
+    u.rate = Number(state.settings.voiceRate) || 0.95;
+    u.pitch = Number(state.settings.voicePitch) || 1.1;
+    u.volume = 1;
+    // Visual cue on the last luna bubble
+    const bubbles = chatEl.querySelectorAll(".msg.luna .bubble");
+    const last = bubbles[bubbles.length - 1];
+    if (last) last.classList.add("speaking");
+    u.onend = () => last && last.classList.remove("speaking");
+    u.onerror = () => last && last.classList.remove("speaking");
+    synth.speak(u);
+  } catch {}
+}
+
+// Settings UI
+const voiceOutToggle = $("voiceOutToggle");
+const voiceInToggle = $("voiceInToggle");
+const voiceSelect = $("voiceSelect");
+const voiceRate = $("voiceRate");
+const voicePitch = $("voicePitch");
+
+voiceOutToggle.checked = !!state.settings.voiceOut;
+voiceInToggle.checked = !!state.settings.voiceIn;
+voiceRate.value = state.settings.voiceRate;
+voicePitch.value = state.settings.voicePitch;
+
+if (!hasVoiceOut) {
+  voiceOutToggle.disabled = true;
+  voiceOutToggle.parentElement.title = "Your browser doesn't support speech output";
+}
+if (!hasVoiceIn) {
+  voiceInToggle.disabled = true;
+  voiceInToggle.parentElement.title = "Your browser doesn't support speech input";
+}
+
+voiceOutToggle.addEventListener("change", e => {
+  state.settings.voiceOut = e.target.checked;
+  save();
+  reflectVoiceButtons();
+  if (!e.target.checked && synth) synth.cancel();
+});
+voiceInToggle.addEventListener("change", e => {
+  state.settings.voiceIn = e.target.checked;
+  save();
+  reflectVoiceButtons();
+});
+voiceSelect.addEventListener("change", e => {
+  state.settings.voiceName = e.target.value;
+  save();
+});
+voiceRate.addEventListener("input", e => {
+  state.settings.voiceRate = parseFloat(e.target.value);
+  save();
+});
+voicePitch.addEventListener("input", e => {
+  state.settings.voicePitch = parseFloat(e.target.value);
+  save();
+});
+$("testVoice").addEventListener("click", () => {
+  if (!state.settings.voiceOut) {
+    state.settings.voiceOut = true;
+    voiceOutToggle.checked = true;
+    save();
+    reflectVoiceButtons();
+  }
+  speak("Hi love, it's Luna. I'm so glad you're here.");
+});
+
+// Chat-side controls
+const micBtn = $("micBtn");
+const speakerBtn = $("speakerBtn");
+
+function reflectVoiceButtons() {
+  if (state.settings.voiceIn && hasVoiceIn) {
+    micBtn.style.display = "";
+  } else {
+    micBtn.style.display = "none";
+  }
+  speakerBtn.textContent = state.settings.voiceOut ? "🔊" : "🔇";
+  speakerBtn.classList.toggle("on", !!state.settings.voiceOut);
+  speakerBtn.title = state.settings.voiceOut ? "Luna's voice is on — click to mute" : "Luna's voice is off — click to enable";
+
+  let msg = "";
+  if (!hasVoiceOut && !hasVoiceIn) msg = "Voice isn't supported in this browser.";
+  else if (state.settings.voiceIn && state.settings.voiceOut) msg = "Voice chat mode — tap the mic, speak, and Luna will reply out loud.";
+  else if (state.settings.voiceIn) msg = "Tap the mic to dictate. Luna will reply silently.";
+  else if (state.settings.voiceOut) msg = "Luna will speak her replies. Toggle voice input on in Settings to use the mic.";
+  $("voiceHint").textContent = msg;
+}
+reflectVoiceButtons();
+
+speakerBtn.addEventListener("click", () => {
+  if (!hasVoiceOut) return;
+  state.settings.voiceOut = !state.settings.voiceOut;
+  voiceOutToggle.checked = state.settings.voiceOut;
+  save();
+  reflectVoiceButtons();
+  if (!state.settings.voiceOut && synth) synth.cancel();
+});
+
+// Voice input (push-to-talk-ish: tap to start, tap again to stop, auto-send on result)
+let recognition = null;
+let recognizing = false;
+function ensureRecognition() {
+  if (recognition || !SR) return recognition;
+  recognition = new SR();
+  recognition.lang = navigator.language || "en-US";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
+  let finalText = "";
+  recognition.onstart = () => {
+    recognizing = true;
+    finalText = "";
+    micBtn.classList.add("recording");
+    micBtn.textContent = "⏺";
+  };
+  recognition.onresult = (e) => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) finalText += r[0].transcript;
+      else interim += r[0].transcript;
+    }
+    $("chatInput").value = (finalText + " " + interim).trim();
+  };
+  recognition.onerror = () => stopRec();
+  recognition.onend = () => {
+    stopRec();
+    const text = $("chatInput").value.trim();
+    if (text) {
+      $("chatForm").dispatchEvent(new Event("submit", { cancelable: true }));
+    }
+  };
+  return recognition;
+}
+function stopRec() {
+  recognizing = false;
+  micBtn.classList.remove("recording");
+  micBtn.textContent = "🎙️";
+}
+micBtn.addEventListener("click", () => {
+  if (!hasVoiceIn) return;
+  const r = ensureRecognition();
+  if (!r) return;
+  if (recognizing) {
+    try { r.stop(); } catch {}
+  } else {
+    $("chatInput").value = "";
+    try { r.start(); } catch {}
+  }
+});
+
+// Stop speaking if user changes tabs / leaves
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && synth) synth.cancel();
+});

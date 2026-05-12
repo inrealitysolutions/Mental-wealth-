@@ -279,8 +279,42 @@ button {
   display: flex;
   gap: 8px;
   margin-bottom: 8px;
+  align-items: center;
 }
 .chat-input input { flex: 1; }
+
+.icon-btn {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  width: 42px;
+  height: 42px;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.icon-btn:hover { background: white; }
+.icon-btn.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.icon-btn.recording {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: white;
+  animation: pulse 1s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 138, 138, 0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(217, 138, 138, 0); }
+}
+.bubble.speaking {
+  background: linear-gradient(135deg, #ffe1d0, var(--bg-2)) !important;
+}
 
 .row {
   display: flex;

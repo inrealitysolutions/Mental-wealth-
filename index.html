@@ -96,9 +96,12 @@
       <div class="chat" id="chat"></div>
       <form id="chatForm" class="chat-input">
         <input id="chatInput" placeholder="Tell Luna anything…" autocomplete="off" />
+        <button type="button" class="icon-btn" id="micBtn" title="Hold to talk" aria-label="Voice input">🎙️</button>
+        <button type="button" class="icon-btn" id="speakerBtn" title="Toggle Luna's voice" aria-label="Toggle voice output">🔇</button>
         <button type="submit" class="primary">Send</button>
       </form>
       <p class="hint" id="chatHint">Luna replies with warmth using a kind heuristic. Add a Claude API key in Settings for real conversational replies.</p>
+      <p class="hint" id="voiceHint"></p>
     </section>
 
     <!-- JOURNAL -->
@@ -149,6 +152,28 @@
         <button class="primary" id="enableNotifs">Enable reminders</button>
         <p class="hint" id="notifStatus"></p>
         <p class="hint">For reliable reminders when the app is closed, tap your browser's "Add to Home Screen" / "Install" option so this becomes a PWA on your device.</p>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Luna's voice (optional)</span>
+        <h2>Talk and listen</h2>
+        <p class="hint">Speak to Luna with your mic, and let her speak back. Browser support varies — Chrome on desktop and Android works best.</p>
+        <label class="row"><span>Let Luna speak her replies</span>
+          <input type="checkbox" id="voiceOutToggle" />
+        </label>
+        <label class="row"><span>Enable mic button for voice input</span>
+          <input type="checkbox" id="voiceInToggle" />
+        </label>
+        <label class="row"><span>Luna's voice</span>
+          <select id="voiceSelect" style="max-width:60%"></select>
+        </label>
+        <label class="row"><span>Speaking speed</span>
+          <input type="range" id="voiceRate" min="0.7" max="1.2" step="0.05" value="0.95" />
+        </label>
+        <label class="row"><span>Pitch</span>
+          <input type="range" id="voicePitch" min="0.8" max="1.4" step="0.05" value="1.1" />
+        </label>
+        <button class="ghost" id="testVoice">Hear Luna say hi</button>
       </div>
 
       <div class="card">
