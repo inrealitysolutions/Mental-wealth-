@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f7e9d7" />
+<title>Mental Wealth — Your Gratitude Friend</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🌸</span>
+      <div>
+        <h1>Mental Wealth</h1>
+        <p class="tagline" id="tagline">A soft place for a grateful heart</p>
+      </div>
+    </div>
+    <div class="date" id="todayDate"></div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="today">Today</button>
+    <button class="tab" data-tab="chat">Luna</button>
+    <button class="tab" data-tab="journal">Journal</button>
+    <button class="tab" data-tab="dreams">Dreams</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+
+  <main>
+    <!-- TODAY -->
+    <section class="panel active" id="tab-today">
+      <div class="affirmation card" id="affirmationCard">
+        <span class="eyebrow">A whisper for you</span>
+        <p id="dailyAffirmation">You are exactly where you need to be.</p>
+        <button class="link" id="newAffirmation">another one →</button>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Gratitude — at least 3</span>
+        <h2>What's making your heart soft today?</h2>
+        <div id="gratitudeList" class="gratitude-list"></div>
+        <button class="ghost" id="addGratitude">+ add another</button>
+        <p class="hint" id="gratitudeHint">You need at least 3 to save. Tiny things count — coffee, a kind text, a deep breath.</p>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Today I…</span>
+        <h2>What did you accomplish? Even a small win.</h2>
+        <textarea id="accomplishments" rows="3" placeholder="I got out of bed when it was hard. I made the call I'd been avoiding. I drank water."></textarea>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Tomorrow I…</span>
+        <h2>What's one intention for tomorrow?</h2>
+        <textarea id="tomorrow" rows="3" placeholder="Tomorrow I will move my body. Tomorrow I will text her back. Tomorrow I will be gentle with myself."></textarea>
+      </div>
+
+      <div class="card mood">
+        <span class="eyebrow">Mood check</span>
+        <h2>How's your heart, honestly?</h2>
+        <div class="moods" id="moods">
+          <button data-mood="🌧️">🌧️</button>
+          <button data-mood="☁️">☁️</button>
+          <button data-mood="⛅">⛅</button>
+          <button data-mood="☀️">☀️</button>
+          <button data-mood="🌈">🌈</button>
+        </div>
+        <input id="moodNote" placeholder="A few words about how you feel (optional)" />
+      </div>
+
+      <div class="card reflect">
+        <span class="eyebrow">Today's prompt from Luna</span>
+        <p id="dailyPrompt">…</p>
+        <textarea id="promptAnswer" rows="3" placeholder="Write as much or as little as you want…"></textarea>
+      </div>
+
+      <div class="save-row">
+        <button class="primary" id="saveToday">Save today 🌷</button>
+        <span class="save-status" id="saveStatus"></span>
+      </div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="panel" id="tab-chat">
+      <div class="card luna-intro">
+        <div class="avatar">L</div>
+        <div>
+          <h2>Luna</h2>
+          <p>Your AI friend. She's here to listen, ask the right questions, and remind you you're doing better than you think.</p>
+        </div>
+      </div>
+      <div class="chat" id="chat"></div>
+      <form id="chatForm" class="chat-input">
+        <input id="chatInput" placeholder="Tell Luna anything…" autocomplete="off" />
+        <button type="submit" class="primary">Send</button>
+      </form>
+      <p class="hint" id="chatHint">Luna replies with warmth using a kind heuristic. Add a Claude API key in Settings for real conversational replies.</p>
+    </section>
+
+    <!-- JOURNAL -->
+    <section class="panel" id="tab-journal">
+      <div class="card">
+        <span class="eyebrow">Your journey, day by day</span>
+        <h2>Journal</h2>
+        <input id="journalSearch" placeholder="Search a word, a name, a feeling…" />
+      </div>
+      <div id="journalList"></div>
+    </section>
+
+    <!-- DREAMS -->
+    <section class="panel" id="tab-dreams">
+      <div class="card">
+        <span class="eyebrow">What you're calling in</span>
+        <h2>Dreams &amp; Goals</h2>
+        <p class="hint">Write your dreams as if they're already yours. The mind believes what you repeat.</p>
+      </div>
+      <div class="card">
+        <h3>I am becoming…</h3>
+        <textarea id="becoming" rows="3" placeholder="I am becoming a person who…"></textarea>
+        <h3>By the end of this year…</h3>
+        <textarea id="yearGoal" rows="3" placeholder="By December, I will have…"></textarea>
+        <h3>My big dream</h3>
+        <textarea id="bigDream" rows="4" placeholder="The life I'm building looks like…"></textarea>
+        <h3>One small step this week</h3>
+        <textarea id="weekStep" rows="2" placeholder="This week I will take one step:"></textarea>
+        <button class="primary" id="saveDreams">Save dreams</button>
+        <span class="save-status" id="dreamsStatus"></span>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Manifestation</span>
+        <h3>Read this aloud, slowly:</h3>
+        <p class="manifest" id="manifestLine">…</p>
+        <button class="link" id="newManifest">another →</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="panel" id="tab-settings">
+      <div class="card">
+        <span class="eyebrow">Reminders</span>
+        <h2>Your daily check-ins</h2>
+        <p class="hint">Two gentle nudges a day — a morning hello and an evening reflection.</p>
+        <label class="row"><span>Morning reminder</span><input type="time" id="morningTime" value="06:00" /></label>
+        <label class="row"><span>Evening reminder</span><input type="time" id="eveningTime" value="21:00" /></label>
+        <button class="primary" id="enableNotifs">Enable reminders</button>
+        <p class="hint" id="notifStatus"></p>
+        <p class="hint">For reliable reminders when the app is closed, tap your browser's "Add to Home Screen" / "Install" option so this becomes a PWA on your device.</p>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Luna — smarter chat (optional)</span>
+        <h2>Use a real AI friend</h2>
+        <p class="hint">Paste a Claude API key to let Luna respond with real conversation. Your key stays on this device only.</p>
+        <input id="apiKey" type="password" placeholder="sk-ant-…" />
+        <button class="ghost" id="saveKey">Save key</button>
+        <span class="save-status" id="keyStatus"></span>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Your data</span>
+        <h2>Export / Import / Reset</h2>
+        <p class="hint">Everything lives on your device. Back it up whenever you want.</p>
+        <div class="row-buttons">
+          <button class="ghost" id="exportBtn">Export JSON</button>
+          <button class="ghost" id="importBtn">Import JSON</button>
+          <input type="file" id="importFile" accept="application/json" hidden />
+          <button class="ghost danger" id="resetBtn">Reset everything</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>Made with care · You are loved.</span></footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
